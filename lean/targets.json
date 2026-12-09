@@ -24,6 +24,30 @@
           "value": "多项式的系数给出连通零迫集按大小的完整分布。该公式通过圈上挂接的树及未选顶点在圈上的位置来计算这一分布。"
         }
       },
+      "review": {
+        "boundary_cases": "The cycle length is at least three, residual singleton trees are allowed, and proper arcs may wrap and leave a one-vertex gap. Coefficients range from degree zero through all degrees above the graph's order.",
+        "correspondence": {
+          "conclusion": "For every permitted cycle traversal and each natural degree, the explicit polynomial has coefficient equal to the count in the original definition. This coefficient equality determines the polynomial.",
+          "correspondence": "The frozen README presents the first sentence of Problem 5.2 together with the answer to be proved. Target.lean encodes the two rooted recurrences, the full-cycle product and the proper-arc sum with the omitted-path and gap tests, then checks every coefficient against the original counts.",
+          "definitions": "A connected forcing set induces a connected graph and colors the whole graph via the unique-uncolored-neighbor rule. The coefficient counts each subset of the specified size. Deleting the cycle edges gives rooted trees. The child recurrences and the gap tests give the polynomial in the frozen manuscript.",
+          "hypotheses": "The graph is finite, undirected, simple and connected. The cycle walk is simple and has the same undirected edges as every simple cycle. The finite carrier admits decidable equality.",
+          "reviewer": "site-review-hwB88APMttc-8qLc5VpvlYJLVHOq2PvsUJBNl9_KhEU",
+          "scope": "The first sentence of Problem 5.2 concerns the polynomial of each unicyclic graph. Its further sentence compares graphs of fixed order and leaf count. The paper's Problem 5.3 and Problem 5.4 concern other comparisons or graph classes.",
+          "source_statement": "Sanjay Mukherjee and Papi Ray, arXiv:2611.10985v1, §5, Problem 5.2, first sentence, printed and PDF p. 21. It asks to determine the connected zero forcing polynomial of a unicyclic graph. The definitions come from §1, pp. 1–2, and §2, pp. 3–4."
+        },
+        "dependencies": "The frozen target uses Mathlib for polynomials, simple graphs, walks, edge deletion, connectivity, distance and finite subsets. The submitted proof invokes the fixed TrureTuring result via the rooted formula definitions and an equivalence of forcing closures.",
+        "domains": "The target quantifies over every finite vertex type, simple graph, starting vertex and closed walk satisfying the unique-cycle hypothesis.",
+        "evidence": {
+          "audit_sha256": "1b1b096486250de3e5ec36eb2ada1623315252cd3b55faa8fa3e5440f406380f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7f8778028772a12f8f78c89a30e74537b79273e7e5117020749ddb5f4053dae2"
+        },
+        "nonvacuity": "The triangle is an admissible unicyclic graph and the formula gives X³ + 3X². On every graph in the domain, the whole vertex set is a connected forcing set and contributes to the leading coefficient.",
+        "preparer": "site-publication-4b7e7d0a586bdbae8935d9938e9160a60b6d14ca",
+        "reviewer": "site-review-hwB88APMttc-8qLc5VpvlYJLVHOq2PvsUJBNl9_KhEU",
+        "source_sha256": "0a491500116a0f0506a65d618f440f43a77006c57f7ca8142b6a0248ba97e256",
+        "target_digest": "7896a3490033bfbc1c75ae36af3a3511b2edb490e4dc97ca0eb455e198b1b20b"
+      },
       "source": {
         "authors": [
           "Sanjay Mukherjee",
@@ -35,7 +59,7 @@
         "revision": "4b7e7d0a586bdbae8935d9938e9160a60b6d14ca",
         "sha256": "0a491500116a0f0506a65d618f440f43a77006c57f7ca8142b6a0248ba97e256"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "7896a3490033bfbc1c75ae36af3a3511b2edb490e4dc97ca0eb455e198b1b20b"
     }
   }
