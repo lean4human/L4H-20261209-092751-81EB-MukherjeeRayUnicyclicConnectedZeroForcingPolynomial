@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A simple cycle has length at least three. The triangle and bare cycles with no off-cycle vertices are included.",
+      "clause": "unicyclic-domain",
+      "conclusion": "Every finite unicyclic graph admits such a walk, and the coefficient equality applies to each cyclic ordering obtained by traversing that walk.",
+      "definitions": "SimpleGraph gives symmetric, irreflexive adjacency. The edge set of a walk consists of unordered pairs, so rotation and reversal give the same cycle edge set.",
+      "dependencies": "Mathlib supplies SimpleGraph, Connected and the walk notions IsCycle, edgeSet and getVert. The arithmetic index length is c.length because a simple cycle has length at least three.",
+      "hypotheses": "The graph must be connected and the supplied walk must be a simple cycle whose edges coincide with those of every simple cycle. Decidable equality is available on every finite carrier.",
+      "nonvacuity": "On the triangle a clockwise walk and its reverse both meet the unique-cycle condition. Each orientation gives an instance of the coefficient equality.",
+      "quantifiers": "The target quantifies over every finite vertex type, simple graph, starting vertex and closed walk satisfying the unique-cycle hypothesis.",
+      "scope_and_credit": "The first sentence of Problem 5.2 in arXiv:2611.10985v1 asks for the polynomial for a unicyclic graph. The walk gives a starting point and direction for evaluating TrureTuring's formula.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A vertex with no neighbors cannot initiate a force. Seeding all vertices succeeds immediately through the seed constructor.",
+      "clause": "color-change-rule",
+      "conclusion": "Induction over legal moves translates a chronological history to Black. Conversely, induction on Black and concatenation over the finite neighbor and vertex sets yields a history that colors all vertices.",
+      "definitions": "Black starts with the seed constructor for S. Its second constructor yields a black target whenever the source and all its other neighbors are black.",
+      "dependencies": "This part uses SimpleGraph adjacency, finite vertex sets and an inductively presented monotone closure. The source comparison applies to the ordinary rule.",
+      "hypotheses": "A force uses an edge and an already black source. Concatenating legal histories for the finitely many prerequisites preserves black vertices, and a force whose target is already black can be skipped.",
+      "nonvacuity": "Two adjacent seeds on a triangle suffice. Either seed sees the third vertex as its sole uncolored neighbor.",
+      "quantifiers": "For each candidate force from u to w, every neighbor of u apart from w must be black. A forcing set must produce Black at every vertex.",
+      "scope_and_credit": "Mukherjee and Ray describe the color change rule in §1, p. 1, and require eventual coloring of the whole graph on pp. 1–2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "On a unicyclic graph the constant coefficient is zero. Degrees above the vertex count give zero, and the full vertex set contributes the unique top-degree term.",
+      "clause": "connected-count",
+      "conclusion": "The cardinality on the right of the target equality is the natural coefficient of the original connected zero forcing polynomial.",
+      "definitions": "connectedForcing is connectivity of G.induce S together with uniform Black derivability. The filter counts each actual vertex subset once.",
+      "dependencies": "Fintype.Powerset supplies the finite enumeration of all Finsets. Mathlib's induced graph and Connected implement the connectivity requirement.",
+      "hypotheses": "A counted set has cardinality i, induces a connected subgraph and colors the entire graph under the ordinary rule. The graph carrier is finite.",
+      "nonvacuity": "The connected graph's full vertex set is included in the filter at degree |V| because it induces the graph and each vertex is a seed.",
+      "quantifiers": "For every natural degree i, the filter ranges over every finite subset of the given vertex set, including the full set.",
+      "scope_and_credit": "The definition on pp. 1–2 and the notation in §2, pp. 3–4, count distinct vertex subsets of each size on the given graph.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A cycle vertex with no attached branch gives a one-vertex tree at depth zero. Reflexive descendant reachability includes the root itself.",
+      "clause": "rooted-forest",
+      "conclusion": "The residual components are trees with one canonical cycle root each. The child and descendant relations describe the rooted trees used by the recurrence.",
+      "definitions": "residual deletes the cycle edge set. root chooses a reachable cycle vertex, depth is its graph distance, and Child points along residual edges that increase depth by one.",
+      "dependencies": "Mathlib supplies edge deletion, reachability and natural graph distance. The pinned NativeForest module proves the residual forest and root uniqueness properties.",
+      "hypotheses": "An additional cycle in the residual graph or a residual path joining two distinct cycle vertices would give a simple cycle with a different edge set. Connectedness gives each component a reachable cycle vertex.",
+      "nonvacuity": "Deleting a triangle's three edges leaves three singleton trees. Attaching a pendant edge before deletion gives the corresponding cycle root one child.",
+      "quantifiers": "Every vertex of the original graph is assigned a root in its residual connected component. Every residual edge is considered in the child relation.",
+      "scope_and_credit": "The decomposition drives the cycle-and-tree formula recorded in TrureTuring. The original question specifies the enumeration of unicyclic graphs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A leaf gives F_w^0 = X and F_w^1 = 0 through the empty product and sum. A leaf child is eligible for omission as a one-vertex path.",
+      "clause": "rooted-recurrence",
+      "conclusion": "The false and true branches give F_w^0 and F_w^1. rootRounds adds them with current child polynomials, and computedRootState applies the flag-specific equation using the stabilized child sums.",
+      "definitions": "UnaryBelow requires each descendant to have at most one child. Thus pathChildren selects exactly the children whose subtrees are paths rooted at an end. Multiplication by X records selection of w.",
+      "dependencies": "The recurrence uses finite child types, finite products and sums over ℕ[X]. The pinned RootedEnumeration module relates the rounds and flag-specific states to the rooted set enumerators.",
+      "hypotheses": "Depth increases by one along a child edge. Therefore one plus the maximum residual depth minus the depth of w supplies enough rounds for all child factors to stabilize at w.",
+      "nonvacuity": "At a vertex with one leaf child the two state polynomials are X² and X. Both rooted scenarios therefore occur.",
+      "quantifiers": "At each vertex, state zero ranges over all children in a product and state one sums over every eligible child omitted individually.",
+      "scope_and_credit": "These equations state the rooted part of the TrureTuring answer to Problem 5.2. The original paper's tree formulas are given in §3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Arcs may wrap across index zero. A triangle has three distinct proper arcs, each of length two, and a gap may omit exactly one vertex.",
+      "clause": "proper-cycle-arc",
+      "conclusion": "The proper-arc indices cover each eligible distinct consecutive set exactly once before taking the sum over its flag pairs.",
+      "definitions": "The modular difference from the start indexes the consecutive selected set. A proper consecutive set has a unique start whose predecessor is outside it. UnaryBelow at an omitted root characterizes a path attached at one end.",
+      "dependencies": "Fin gives the modular indices and length bound. The pinned Polynomial proof establishes arc uniqueness and the classification of connected forcing sets by cycle selection.",
+      "hypotheses": "The walk runs once around the simple cycle and N equals its length. The path condition is imposed on every omitted cycle root and its descendants.",
+      "nonvacuity": "A bare cycle has singleton residual trees, so every proper arc passes OmittedPaths. A two-vertex arc on a triangle is an instance.",
+      "quantifiers": "For the chosen cyclic order on N vertices, the formula ranges over every start and every length from 2 to N − 1. OmittedPaths tests every vertex outside the arc.",
+      "scope_and_credit": "The arc and omitted-path conditions are terms in TrureTuring's unicyclic coefficient formula for the first sentence of Problem 5.2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero or one block, or two adjacent blocks, pass. Both endpoints flagged true fail even when there is just one omitted vertex, since the endpoints then differ by two positions.",
+      "clause": "endpoint-gap-test",
+      "conclusion": "The predicate holds exactly when all blocked positions are at pairwise linear distance at most one, with the order running from one selected endpoint across all omitted vertices to the other.",
+      "definitions": "gapBase is the last selected index before the omitted vertices. The position zero and gapSize + 1 tests read the endpoint flags. Interior positions test existence of a residual child.",
+      "dependencies": "The predicate uses natural position bounds and the rooted child relation. Upstream Polynomial proves the obstruction from separated blocks and sufficiency of the admissible gap.",
+      "hypotheses": "There is at least one omitted vertex and the selected endpoints are distinct. The arc contribution requires the omitted-path condition and this gap test together.",
+      "nonvacuity": "A proper arc with both flags false on a bare cycle passes. A single omitted vertex with a child also passes when both endpoint flags are false.",
+      "quantifiers": "The sum examines every Boolean flag pair. The test checks all ordered positions i,j in the gap with i + 2 ≤ j.",
+      "scope_and_credit": "The two flags and the linear gap condition belong to the TrureTuring formula. The original paper supplies the connected forcing rule and asks for the resulting polynomial.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The full-cycle term is distinct from all proper-arc terms. For the triangle the calculation gives X³ + 3X², including the zero coefficients in degrees zero and one.",
+      "clause": "universal-polynomial-equality",
+      "conclusion": "The explicitly determined polynomial equals the counting polynomial by coefficient extensionality. Since the counts depend only on G, the value also agrees for all permitted starting vertices and orientations.",
+      "definitions": "The full-cycle product uses every computedRoot factor. arcContribution multiplies the prescribed endpoint states and the unrestricted interior factors and uses factor one at omitted indices. Failed tests contribute the zero polynomial.",
+      "dependencies": "Polynomial.coeff reads each natural coefficient. The pinned result proves the full equality using a disjoint partition of actual forcing sets and size-preserving rooted enumeration.",
+      "hypotheses": "The unique-cycle hypothesis gives a valid residual forest and cyclic index. Proper-arc terms require both the omitted-path and gap tests.",
+      "nonvacuity": "Every connected unicyclic graph has an admissible cycle walk and a full-vertex forcing set. The universal formula determines at least its monic top term.",
+      "quantifiers": "The coefficient equality applies to every natural k, for every finite connected simple graph with a unique cycle and every permitted traversal.",
+      "scope_and_credit": "Mukherjee and Ray pose the enumeration in Problem 5.2's first sentence. TrureTuring supplies the formula and proof. The ensuing question asks for coefficientwise extrema in a class of graphs.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7f8778028772a12f8f78c89a30e74537b79273e7e5117020749ddb5f4053dae2",
+  "repository": "lean4human/L4H-20261209-092751-81EB-MukherjeeRayUnicyclicConnectedZeroForcingPolynomial",
+  "reviewer_operation": "site-review-hwB88APMttc-8qLc5VpvlYJLVHOq2PvsUJBNl9_KhEU",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The paper's first sentence of Problem 5.2 asks to determine the connected zero forcing polynomial on a unicyclic graph. Section 1 defines ordinary sequential forcing and induced connectivity, and §2 defines the coefficients by counting vertex subsets of each size. The eight clauses connect those definitions, the full finite unicyclic domain and every term of the explicit cycle-and-tree formula to the frozen Lean target. The equality in every natural degree determines the polynomial on the entire domain for any traversal. The paper's further question about a least and greatest graph at prescribed positive order and leaf count has its own quantifiers and is recorded separately.",
+  "source_digest": "0a491500116a0f0506a65d618f440f43a77006c57f7ca8142b6a0248ba97e256",
+  "target_id": "proposition"
+}

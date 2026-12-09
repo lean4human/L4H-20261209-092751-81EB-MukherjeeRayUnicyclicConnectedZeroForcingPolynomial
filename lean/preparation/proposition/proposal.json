@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The graphs are finite, undirected and simple. A unicyclic graph is connected and has exactly one undirected simple cycle. Use any traversal of that cycle, starting at any cycle vertex and moving once around in either direction.",
+      "id": "unicyclic-domain",
+      "lean_fragment": "c.IsCycle ∧ ∀ (v : V) (q : G.Walk v v), q.IsCycle → q.edgeSet = c.edgeSet",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Starting from $S$, a colored vertex with exactly one uncolored neighbor may color that neighbor.",
+      "id": "color-change-rule",
+      "lean_fragment": "  | force {u w : V} : MukherjeeRayUnicyclic.Black G S u → G.Adj u w →\n      (∀ x : V, G.Adj u x → x ≠ w → MukherjeeRayUnicyclic.Black G S x) → MukherjeeRayUnicyclic.Black G S w",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its coefficient at every degree $k\\in\\mathbb{N}$ counts the $k$-element vertex sets $S$ that induce a connected subgraph and eventually color all of $G$ by the zero forcing rule.",
+      "id": "connected-count",
+      "lean_fragment": "  exact (Finset.univ.filter fun S : Finset V => S.card = i ∧ MukherjeeRayUnicyclic.connectedForcing G S).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Delete the cycle edges and root each resulting tree at its cycle vertex.",
+      "id": "rooted-forest",
+      "lean_fragment": "def MukherjeeRayUnicyclic.residual (c : G.Walk a a) : SimpleGraph V := G.deleteEdges c.edgeSet",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "F_w^0=x\\prod_{u\\in C(w)}F_u,\\qquad\nF_w^1=x\\sum_{v\\in P(w)}\\prod_{u\\in C(w)\\setminus\\{v\\}}F_u,\\qquad\nF_w=F_w^0+F_w^1.",
+      "id": "rooted-recurrence",
+      "lean_fragment": "  | false => X * ∏ i : {v : V // MukherjeeRayUnicyclic.Child c hG w v}, P i.val\n  | true => X * ∑ i ∈ MukherjeeRayUnicyclic.pathChildren (c := c) (hG := hG) w,\n      ∏ j ∈ (Finset.univ.erase i : Finset {v : V // MukherjeeRayUnicyclic.Child c hG w v}), P j.val",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each distinct proper arc of at least two consecutive cycle vertices, require that every omitted cycle vertex have a rooted path as its attached tree.",
+      "id": "proper-cycle-arc",
+      "lean_fragment": "private def MukherjeeRayUnicyclic.ProperArc (m : ℕ) := {p : Fin (m + 3) × Fin (m + 3) // 2 ≤ p.2.val}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A selected endpoint is blocked when its flag is $1$, and an omitted vertex is blocked when it has a child. Retain a flag pair when every two blocked positions are at distance at most one in this linear order.",
+      "id": "endpoint-gap-test",
+      "lean_fragment": "  ∀ ⦃i j : ℕ⦄, j ≤ p.gapSize + 1 → i + 2 ≤ j →\n    MukherjeeRayUnicyclic.flaggedBlock c hG p flags i → ¬ MukherjeeRayUnicyclic.flaggedBlock c hG p flags j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The sum of all retained terms and the entire-cycle term is $Z_C^G(x)$.",
+      "id": "universal-polynomial-equality",
+      "lean_fragment": "    ∀ k : ℕ, (MukherjeeRayUnicyclic.unicyclicPolynomial c hG).coeff k =\n      MukherjeeRayUnicyclic.coefficient G k",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-4b7e7d0a586bdbae8935d9938e9160a60b6d14ca",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition determines the entire polynomial through two rooted states, a full-cycle product and a sum over proper arcs whose omitted vertices and endpoint flags satisfy the gap test.",
+      "credit": "Sanjay Mukherjee and Papi Ray define the polynomial in arXiv:2611.10985v1 and pose the unicyclic enumeration in the first sentence of Problem 5.2. TrureTuring records the formula and all-degree proof in Blueprint Theorem 1.2 and Unicyclic.Polynomial.result at 837f9c718ae0607cf45876459311ba4677717d22.",
+      "motivation": "The polynomial records the number of viable connected initial sets at every size. A unicyclic graph combines a cycle with rooted trees, so the count depends both on the attached branches and on which consecutive vertices are selected.",
+      "statement": "Determine the connected zero forcing polynomial $Z_C^G(x)$ of a finite unicyclic graph $G$. Its coefficient at every degree $k\\in\\mathbb{N}$ counts the $k$-element vertex sets $S$ that induce a connected subgraph and eventually color all of $G$ by the zero forcing rule.\n\nProve the following formula. Delete the cycle edges and root each resulting tree at its cycle vertex. Let $C(w)$ be the children of $w$, and let $P(w)\\subseteq C(w)$ be the children whose rooted subtrees are paths with the child at one end, including a single vertex. Define the two polynomials from the leaves upwards by\n$$\nF_w^0=x\\prod_{u\\in C(w)}F_u,\\qquad\nF_w^1=x\\sum_{v\\in P(w)}\\prod_{u\\in C(w)\\setminus\\{v\\}}F_u,\\qquad\nF_w=F_w^0+F_w^1.\n$$\nFor the term selecting the entire cycle, multiply $F_w$ over all cycle vertices. For each distinct proper arc of at least two consecutive cycle vertices, require that every omitted cycle vertex have a rooted path as its attached tree. For that arc, sum over the two endpoint flags $a,b\\in\\{0,1\\}$. Read the gap in order from one selected endpoint, through all omitted cycle vertices, to the other selected endpoint. A selected endpoint is blocked when its flag is $1$, and an omitted vertex is blocked when it has a child. Retain a flag pair when every two blocked positions are at distance at most one in this linear order. Its term is the product of $F_w$ over the selected interior vertices of the arc, with factors $F_{w_1}^a$ and $F_{w_2}^b$ at the two selected endpoints $w_1,w_2$. The sum of all retained terms and the entire-cycle term is $Z_C^G(x)$.",
+      "title": "The connected zero forcing polynomial of a unicyclic graph"
+    },
+    "zh": {
+      "contribution": "冻结命题用两个有根树状态、整个圈的乘积项，以及通过未选路径条件和端点间隙测试的真弧求和，给出所有次数上的系数。",
+      "credit": "Sanjay Mukherjee 与 Papi Ray 在 arXiv:2611.10985v1 定义连通零迫多项式，并在问题 5.2 首句提出单圈图的枚举问题。TrureTuring 的 Blueprint 定理 1.2 及固定提交 837f9c718ae0607cf45876459311ba4677717d22 中的 Unicyclic.Polynomial.result 给出公式与完整证明。",
+      "motivation": "连通零迫多项式记录每种初始集合大小对应的可行方案数。单圈图由圈和挂接树组成，计数取决于各树的分支及圈上所选顶点的位置。",
+      "statement": "求有限单圈图 $G$ 的连通零迫多项式 $Z_C^G(x)$。对每个次数 $k\\in\\mathbb{N}$，其系数等于满足下列条件的 $k$ 元顶点集 $S$ 的个数。由 $S$ 诱导的子图须连通，且从 $S$ 出发反复应用零迫规则最终能给 $G$ 的全部顶点染色。\n\n证明下列公式。删去圈上的边，以每棵所得树中原来位于圈上的顶点为根。令 $C(w)$ 为 $w$ 的子节点集，令 $P(w)\\subseteq C(w)$ 为那些以自身为端点且其整棵子树为一条路径的子节点，其中允许单顶点路径。从叶向根递推\n$$\nF_w^0=x\\prod_{u\\in C(w)}F_u,\\qquad\nF_w^1=x\\sum_{v\\in P(w)}\\prod_{u\\in C(w)\\setminus\\{v\\}}F_u,\\qquad\nF_w=F_w^0+F_w^1.\n$$\n选中整个圈的项是所有圈顶点上的 $F_w$ 的乘积。再考虑每一段由至少两个连续圈顶点组成的真弧，要求每个未选中的圈顶点所挂接的有根树都是以该顶点为端点的路径。对每段真弧，枚举两个所选端点的标记 $a,b\\in\\{0,1\\}$，从一个所选端点出发，依次经过所有未选圈顶点，直到另一所选端点。标记为 $1$ 的端点和有子节点的未选圈顶点称为受阻位置。仅保留在线性次序中任意两个受阻位置相距至多一步的标记对。对应项为真弧内部所选顶点上的 $F_w$ 的乘积，再乘两个端点 $w_1,w_2$ 上的 $F_{w_1}^a$ 与 $F_{w_2}^b$。所有保留的项与选中整个圈的项相加，即得 $Z_C^G(x)$。",
+      "title": "单圈图的连通零迫多项式"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-092751-81EB-MukherjeeRayUnicyclicConnectedZeroForcingPolynomial",
+  "review_scope": {
+    "boundary_cases": "The cycle length is at least three, residual singleton trees are allowed, and proper arcs may wrap and leave a one-vertex gap. Coefficients range from degree zero through all degrees above the graph's order.",
+    "correspondence": {
+      "conclusion": "For every permitted cycle traversal and each natural degree, the explicit polynomial has coefficient equal to the count in the original definition. This coefficient equality determines the polynomial.",
+      "correspondence": "The frozen README presents the first sentence of Problem 5.2 together with the answer to be proved. Target.lean encodes the two rooted recurrences, the full-cycle product and the proper-arc sum with the omitted-path and gap tests, then checks every coefficient against the original counts.",
+      "definitions": "A connected forcing set induces a connected graph and colors the whole graph via the unique-uncolored-neighbor rule. The coefficient counts each subset of the specified size. Deleting the cycle edges gives rooted trees. The child recurrences and the gap tests give the polynomial in the frozen manuscript.",
+      "hypotheses": "The graph is finite, undirected, simple and connected. The cycle walk is simple and has the same undirected edges as every simple cycle. The finite carrier admits decidable equality.",
+      "reviewer": "site-review-hwB88APMttc-8qLc5VpvlYJLVHOq2PvsUJBNl9_KhEU",
+      "scope": "The first sentence of Problem 5.2 concerns the polynomial of each unicyclic graph. Its further sentence compares graphs of fixed order and leaf count. The paper's Problem 5.3 and Problem 5.4 concern other comparisons or graph classes.",
+      "source_statement": "Sanjay Mukherjee and Papi Ray, arXiv:2611.10985v1, §5, Problem 5.2, first sentence, printed and PDF p. 21. It asks to determine the connected zero forcing polynomial of a unicyclic graph. The definitions come from §1, pp. 1–2, and §2, pp. 3–4."
+    },
+    "dependencies": "The frozen target uses Mathlib for polynomials, simple graphs, walks, edge deletion, connectivity, distance and finite subsets. The submitted proof invokes the fixed TrureTuring result via the rooted formula definitions and an equivalence of forcing closures.",
+    "domains": "The target quantifies over every finite vertex type, simple graph, starting vertex and closed walk satisfying the unique-cycle hypothesis.",
+    "nonvacuity": "The triangle is an admissible unicyclic graph and the formula gives X³ + 3X². On every graph in the domain, the whole vertex set is a connected forcing set and contributes to the leading coefficient.",
+    "preparer": "site-publication-4b7e7d0a586bdbae8935d9938e9160a60b6d14ca",
+    "reviewer": "site-review-hwB88APMttc-8qLc5VpvlYJLVHOq2PvsUJBNl9_KhEU",
+    "source_sha256": "0a491500116a0f0506a65d618f440f43a77006c57f7ca8142b6a0248ba97e256",
+    "target_digest": "7896a3490033bfbc1c75ae36af3a3511b2edb490e4dc97ca0eb455e198b1b20b"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Sanjay Mukherjee",
+      "Papi Ray"
+    ],
+    "locator": "§5, Problem 5.2, first sentence, printed and PDF p. 21. 第 5 节问题 5.2 的第一句，印刷页和 PDF 第 21 页。",
+    "path": "README.md",
+    "prior_credit": "Mukherjee and Ray define the connected zero forcing polynomial and determine it for trees in §3. They ask for the polynomial of a unicyclic graph in §5, Problem 5.2.",
+    "revision": "4b7e7d0a586bdbae8935d9938e9160a60b6d14ca",
+    "sha256": "0a491500116a0f0506a65d618f440f43a77006c57f7ca8142b6a0248ba97e256"
+  },
+  "source_digest": "0a491500116a0f0506a65d618f440f43a77006c57f7ca8142b6a0248ba97e256",
+  "sources": {
+    "README.md": {
+      "sha256": "0a491500116a0f0506a65d618f440f43a77006c57f7ca8142b6a0248ba97e256"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Polynomial.Coeff\nimport Mathlib.Combinatorics.SimpleGraph.Acyclic\nimport Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph\nimport Mathlib.Combinatorics.SimpleGraph.Metric\nimport Mathlib.Data.Fintype.Powerset\n\n/-!\nMukherjee and Ray, arXiv:2611.10985v1, §5, Problem 5.2, first sentence.\nThe cycle-and-tree formula follows the definitions at TrureTuring commit\n837f9c718ae0607cf45876459311ba4677717d22.\n-/\n\nopen SimpleGraph Polynomial\nopen Relation (ReflTransGen)\nopen scoped BigOperators Fin.NatCast\n\n/-- The closure `cl(S)` under the color change rule: a black vertex all of whose neighbours except `w`\n    are black forces `w` black. `Black G S` is the least vertex set containing `S` and closed under the rule. -/\ninductive MukherjeeRayUnicyclic.Black {V : Type*} (G : SimpleGraph V) (S : Set V) : V → Prop\n  | seed {v : V} : v ∈ S → MukherjeeRayUnicyclic.Black G S v\n  | force {u w : V} : MukherjeeRayUnicyclic.Black G S u → G.Adj u w →\n      (∀ x : V, G.Adj u x → x ≠ w → MukherjeeRayUnicyclic.Black G S x) → MukherjeeRayUnicyclic.Black G S w\n\n/-- `S` is a zero forcing set when `cl(S) = V`. -/\ndef MukherjeeRayUnicyclic.IsZeroForcing {V : Type*} (G : SimpleGraph V) (S : Set V) : Prop := ∀ v : V, MukherjeeRayUnicyclic.Black G S v\n\n/-- Connectivity is required only of the initially induced subgraph. -/\ndef MukherjeeRayUnicyclic.connectedForcing {V : Type*} (G : SimpleGraph V) (S : Finset V) : Prop :=\n  (G.induce (S : Set V)).Connected ∧ MukherjeeRayUnicyclic.IsZeroForcing G (S : Set V)\n\n/-- The number of actual cardinality-i connected zero forcing subsets. -/\nnoncomputable def MukherjeeRayUnicyclic.coefficient {V : Type*} [Fintype V] (G : SimpleGraph V) (i : ℕ) : ℕ := by\n  classical\n  exact (Finset.univ.filter fun S : Finset V => S.card = i ∧ MukherjeeRayUnicyclic.connectedForcing G S).card\n\nvariable {V : Type*} {G : SimpleGraph V} {a : V} {c : G.Walk a a}\nvariable {hG : G.Connected} {m : ℕ}\n\n/-- All simple closed walks traverse the same undirected edges as the given cycle. -/\ndef MukherjeeRayUnicyclic.UniqueCycle (c : G.Walk a a) : Prop :=\n  c.IsCycle ∧ ∀ (v : V) (q : G.Walk v v), q.IsCycle → q.edgeSet = c.edgeSet\n\n/-- The graph after deleting precisely the edges traversed by the cycle. -/\ndef MukherjeeRayUnicyclic.residual (c : G.Walk a a) : SimpleGraph V := G.deleteEdges c.edgeSet\n\ntheorem MukherjeeRayUnicyclic.residual_adj_or_cycle_edge {c : G.Walk a a} {v w : V} :\n    G.Adj v w ↔ (MukherjeeRayUnicyclic.residual c).Adj v w ∨ s(v, w) ∈ c.edgeSet := by\n  classical\n  rw [MukherjeeRayUnicyclic.residual, deleteEdges_adj]\n  constructor\n  · intro h\n    by_cases he : s(v, w) ∈ c.edgeSet\n    · exact Or.inr he\n    · exact Or.inl ⟨h, he⟩\n  · rintro (⟨h, _⟩ | h)\n    · exact h\n    · exact c.adj_of_mem_edges h\n\nprivate theorem MukherjeeRayUnicyclic.reach_cycle_from_walk {c : G.Walk a a} {v w : V}\n    (p : G.Walk v w) (hw : w ∈ c.support) :\n    ∃ r ∈ c.support, (MukherjeeRayUnicyclic.residual c).Reachable v r := by\n  induction p with\n  | nil => exact ⟨_, hw, Reachable.refl _⟩\n  | cons h p ih =>\n    rcases MukherjeeRayUnicyclic.residual_adj_or_cycle_edge.mp h with hr | he\n    · obtain ⟨r, hm, hp⟩ := ih hw\n      exact ⟨r, hm, hr.reachable.trans hp⟩\n    · exact ⟨_, c.fst_mem_support_of_mem_edges he, Reachable.refl _⟩\n\nprivate theorem MukherjeeRayUnicyclic.residual_reaches_root {c : G.Walk a a} (hG : G.Connected) (v : V) :\n    ∃ r ∈ c.support, (MukherjeeRayUnicyclic.residual c).Reachable v r := by\n  obtain ⟨p⟩ := hG v a\n  exact MukherjeeRayUnicyclic.reach_cycle_from_walk p c.end_mem_support\n\n/-- The native root of a vertex, found in the actual edge-deleted graph. -/\nnoncomputable def MukherjeeRayUnicyclic.root (c : G.Walk a a) (hG : G.Connected) (v : V) : V :=\n  (MukherjeeRayUnicyclic.residual_reaches_root (c := c) hG v).choose\n\n/-- A vertex's distance from its own native residual root. -/\nnoncomputable def MukherjeeRayUnicyclic.depth (c : G.Walk a a) (hG : G.Connected) (v : V) : ℕ :=\n  (MukherjeeRayUnicyclic.residual c).dist (MukherjeeRayUnicyclic.root c hG v) v\n\n/-- Point each residual edge away from the root of its component. -/\ndef MukherjeeRayUnicyclic.Child (c : G.Walk a a) (hG : G.Connected) (u v : V) : Prop :=\n  (MukherjeeRayUnicyclic.residual c).Adj u v ∧ MukherjeeRayUnicyclic.depth c hG v = MukherjeeRayUnicyclic.depth c hG u + 1\n\ndef MukherjeeRayUnicyclic.Descendant (c : G.Walk a a) (hG : G.Connected) : V → V → Prop :=\n  ReflTransGen (MukherjeeRayUnicyclic.Child c hG)\n\n/-- Every vertex below w has at most one child. In particular a leaf satisfies this condition. -/\nprivate def MukherjeeRayUnicyclic.UnaryBelow (c : G.Walk a a) (hG : G.Connected) (w : V) : Prop :=\n  ∀ ⦃u x y : V⦄, MukherjeeRayUnicyclic.Descendant c hG w u → MukherjeeRayUnicyclic.Child c hG u x → MukherjeeRayUnicyclic.Child c hG u y → x = y\n\n/-- The indicated cyclic ordering is read directly from the native cycle walk. -/\ndef MukherjeeRayUnicyclic.cycleVertex (c : G.Walk a a) (i : Fin (m + 3)) : V := c.getVert i.val\n\nprivate def MukherjeeRayUnicyclic.gapIndex (b : Fin (m + 3)) (j : ℕ) : Fin (m + 3) := b + (j : Fin (m + 3))\n\nprivate def MukherjeeRayUnicyclic.gapVertex (c : G.Walk a a) (b : Fin (m + 3)) (j : ℕ) : V :=\n  MukherjeeRayUnicyclic.cycleVertex c (MukherjeeRayUnicyclic.gapIndex b j)\n\n/-- The arc of the vertices `a, a + 1, …, a + (i - 1)` of the cycle on `Fin (m + 3)`. -/\ndef MukherjeeRayUnicyclic.arc (a : Fin (m + 3)) (i : ℕ) : Finset (Fin (m + 3)) :=\n  Finset.univ.filter fun x => (x - a).val < i\n\nprivate noncomputable instance MukherjeeRayUnicyclic.childFintype [Fintype V] (w : V) :\n    Fintype {v : V // MukherjeeRayUnicyclic.Child c hG w v} := Fintype.ofFinite _\n\nprivate noncomputable def MukherjeeRayUnicyclic.pathChildren [Fintype V] (w : V) : Finset {v : V // MukherjeeRayUnicyclic.Child c hG w v} := by\n  classical\n  exact Finset.univ.filter (fun i => MukherjeeRayUnicyclic.UnaryBelow c hG i.val)\n\nvariable [Fintype V] [DecidableEq V]\n\n/-- The two bottom-up rules applied to a family of child polynomials. -/\nprivate noncomputable def MukherjeeRayUnicyclic.rootStep (c : G.Walk a a) (hG : G.Connected) (P : V → ℕ[X]) (w : V) :\n    Bool → ℕ[X]\n  | false => X * ∏ i : {v : V // MukherjeeRayUnicyclic.Child c hG w v}, P i.val\n  | true => X * ∑ i ∈ MukherjeeRayUnicyclic.pathChildren (c := c) (hG := hG) w,\n      ∏ j ∈ (Finset.univ.erase i : Finset {v : V // MukherjeeRayUnicyclic.Child c hG w v}), P j.val\n\nprivate noncomputable def MukherjeeRayUnicyclic.remainingDepth (c : G.Walk a a) (hG : G.Connected) (w : V) : ℕ :=\n  Finset.univ.sup (MukherjeeRayUnicyclic.depth c hG) - MukherjeeRayUnicyclic.depth c hG w\n\nprivate noncomputable def MukherjeeRayUnicyclic.rootRounds (c : G.Walk a a) (hG : G.Connected) :\n    ℕ → V → ℕ[X]\n  | 0 => fun _ => 0\n  | n+1 => fun w =>\n    MukherjeeRayUnicyclic.rootStep c hG (MukherjeeRayUnicyclic.rootRounds c hG n) w false + MukherjeeRayUnicyclic.rootStep c hG (MukherjeeRayUnicyclic.rootRounds c hG n) w true\n\n/-- The bottom-up value at a vertex, after sufficiently many child-first evaluations. -/\nnoncomputable def MukherjeeRayUnicyclic.computedRoot (c : G.Walk a a) (hG : G.Connected) (w : V) : ℕ[X] :=\n  MukherjeeRayUnicyclic.rootRounds c hG (MukherjeeRayUnicyclic.remainingDepth c hG w + 1) w\n\nnoncomputable def MukherjeeRayUnicyclic.computedRootState (c : G.Walk a a) (hG : G.Connected) (w : V)\n    (flag : Bool) : ℕ[X] :=\n  MukherjeeRayUnicyclic.rootStep c hG (MukherjeeRayUnicyclic.computedRoot c hG) w flag\n\n/-- Omitted roots must each have a single path below them, possibly a single vertex. -/\nprivate def MukherjeeRayUnicyclic.OmittedPaths (c : G.Walk a a) (hG : G.Connected) (A : Finset (Fin (m + 3))) : Prop :=\n  ∀ i ∉ A, MukherjeeRayUnicyclic.UnaryBelow c hG (MukherjeeRayUnicyclic.cycleVertex c i)\n\n/-- A proper cycle arc has a start and a length between two and the cycle length minus one. -/\nprivate def MukherjeeRayUnicyclic.ProperArc (m : ℕ) := {p : Fin (m + 3) × Fin (m + 3) // 2 ≤ p.2.val}\n\nprivate noncomputable instance MukherjeeRayUnicyclic.properArcFintype (m : ℕ) : Fintype (MukherjeeRayUnicyclic.ProperArc m) := by\n  unfold MukherjeeRayUnicyclic.ProperArc\n  exact Fintype.ofFinite _\n\nprivate def MukherjeeRayUnicyclic.ProperArc.start (p : MukherjeeRayUnicyclic.ProperArc m) : Fin (m + 3) := p.val.1\nprivate def MukherjeeRayUnicyclic.ProperArc.length (p : MukherjeeRayUnicyclic.ProperArc m) : ℕ := p.val.2.val\nprivate def MukherjeeRayUnicyclic.ProperArc.vertices (p : MukherjeeRayUnicyclic.ProperArc m) : Finset (Fin (m + 3)) := MukherjeeRayUnicyclic.arc p.start p.length\nprivate def MukherjeeRayUnicyclic.ProperArc.gapSize (p : MukherjeeRayUnicyclic.ProperArc m) : ℕ := m + 3 - p.length\nprivate def MukherjeeRayUnicyclic.ProperArc.gapBase (p : MukherjeeRayUnicyclic.ProperArc m) : Fin (m + 3) := MukherjeeRayUnicyclic.gapIndex p.start (p.length - 1)\nprivate def MukherjeeRayUnicyclic.ProperArc.left (p : MukherjeeRayUnicyclic.ProperArc m) : Fin (m + 3) := MukherjeeRayUnicyclic.gapIndex p.gapBase 0\nprivate def MukherjeeRayUnicyclic.ProperArc.right (p : MukherjeeRayUnicyclic.ProperArc m) : Fin (m + 3) := MukherjeeRayUnicyclic.gapIndex p.gapBase (p.gapSize + 1)\n\nprivate def MukherjeeRayUnicyclic.ProperArc.state (p : MukherjeeRayUnicyclic.ProperArc m) (f : Bool × Bool) (i : Fin (m + 3)) : Option Bool :=\n  if i = p.left then some f.1 else if i = p.right then some f.2 else none\n\n/-- A block inside the gap means the omitted root has a child. At the two\nselected endpoints it means the corresponding state is one. -/\nprivate def MukherjeeRayUnicyclic.flaggedBlock (c : G.Walk a a) (hG : G.Connected)\n    (p : MukherjeeRayUnicyclic.ProperArc m) (flags : Bool × Bool) (i : ℕ) : Prop :=\n  if i = 0 then flags.1 = true\n  else if i = p.gapSize + 1 then flags.2 = true\n  else ∃ w, MukherjeeRayUnicyclic.Child c hG (MukherjeeRayUnicyclic.gapVertex c p.gapBase i) w\n\nprivate def MukherjeeRayUnicyclic.GapTest (c : G.Walk a a) (hG : G.Connected)\n    (p : MukherjeeRayUnicyclic.ProperArc m) (flags : Bool × Bool) : Prop :=\n  ∀ ⦃i j : ℕ⦄, j ≤ p.gapSize + 1 → i + 2 ≤ j →\n    MukherjeeRayUnicyclic.flaggedBlock c hG p flags i → ¬ MukherjeeRayUnicyclic.flaggedBlock c hG p flags j\n\n/-- Contribution of an arc with the two prescribed endpoint states. -/\nprivate noncomputable def MukherjeeRayUnicyclic.arcContribution (c : G.Walk a a) (hG : G.Connected)\n    (p : MukherjeeRayUnicyclic.ProperArc m) (f : Bool × Bool) : ℕ[X] := by\n  classical\n  exact if MukherjeeRayUnicyclic.OmittedPaths c hG p.vertices ∧ MukherjeeRayUnicyclic.GapTest c hG p f then\n    ∏ i : Fin (m+3), if i ∈ p.vertices then\n      match p.state f i with\n      | none => MukherjeeRayUnicyclic.computedRoot c hG (MukherjeeRayUnicyclic.cycleVertex c i)\n      | some b => MukherjeeRayUnicyclic.computedRootState c hG (MukherjeeRayUnicyclic.cycleVertex c i) b\n    else 1\n  else 0\n\n/-- The full-cycle term plus the sum over proper arcs with admissible endpoint flags. -/\nprivate noncomputable def MukherjeeRayUnicyclic.indexedPolynomial (c : G.Walk a a) (hG : G.Connected) (m : ℕ) : ℕ[X] :=\n  (∏ i : Fin (m + 3), MukherjeeRayUnicyclic.computedRoot c hG (MukherjeeRayUnicyclic.cycleVertex c i)) +\n    ∑ p : MukherjeeRayUnicyclic.ProperArc m, ∑ f : Bool × Bool, MukherjeeRayUnicyclic.arcContribution c hG p f\n\n/-- The connected zero forcing polynomial from the native cycle and the two rooted states. -/\nnoncomputable def MukherjeeRayUnicyclic.unicyclicPolynomial (c : G.Walk a a) (hG : G.Connected) : ℕ[X] :=\n  MukherjeeRayUnicyclic.indexedPolynomial c hG (c.length - 3)\n\n/-- The cycle-and-tree formula gives the connected zero forcing count at every degree. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V)\n    (hG : G.Connected) (a : V) (c : G.Walk a a),\n    MukherjeeRayUnicyclic.UniqueCycle c →\n    ∀ k : ℕ, (MukherjeeRayUnicyclic.unicyclicPolynomial c hG).coeff k =\n      MukherjeeRayUnicyclic.coefficient G k\n",
+    "state": "preparing",
+    "target_digest": "7896a3490033bfbc1c75ae36af3a3511b2edb490e4dc97ca0eb455e198b1b20b"
+  },
+  "target_id": "proposition"
+}
